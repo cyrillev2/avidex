@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Avidex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Avidex — mon carnet d'oiseaux</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f4f1e8; --card:#fffdf7; --ink:#1d2620; --ink2:#5d6a60; --line:#e2ddcf;
+  --forest:#1f3a2c; --leaf:#2f7d4f; --sun:#e8a33d; --chip:#ece7d8;
+  --s1:#257de0; --grid:#e6e1d4;
+  --r1:#7a8a7f; --r2:#2f7d4f; --r3:#d2861a; --r4:#b8433a;
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --bg:#121813; --card:#1a231c; --ink:#ecefe9; --ink2:#9aa79d; --line:#2b372e;
+  --forest:#0f1f16; --leaf:#4fae74; --sun:#f0b350; --chip:#253027;
+  --s1:#338ced; --grid:#27322a;
+  --r1:#8d9b91; --r2:#4fae74; --r3:#e39a33; --r4:#e2665c;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:var(--forest);color:#f4f1e8;padding:calc(10px + env(safe-area-inset-top)) 16px 12px}
+.hrow{display:flex;align-items:center;gap:12px}
+.lvl{width:44px;height:44px;border-radius:50%;background:var(--sun);color:#1f3a2c;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.htitle{flex:1;min-width:0}
+.htitle b{display:block;font-size:16px}
+.htitle small{opacity:.8;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=date]{min-width:0}
+.xpbar{height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:6px}
+.xpbar i{display:block;height:100%;background:var(--sun);border-radius:4px;transition:width .6s}
+.net{font-size:12px;padding:3px 8px;border-radius:10px;background:rgba(255,255,255,.15);white-space:nowrap}
+main{padding:14px 14px calc(96px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 .sub{margin-left:auto;white-space:nowrap;font-weight:400;color:var(--ink2);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:24px;line-height:1.1}
+.kpi span{font-size:12px;color:var(--ink2)}
+.muted{color:var(--ink2)}
+.small{font-size:13px}
+.btn{border:0;border-radius:12px;padding:10px 14px;background:var(--leaf);color:#fff;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.btn.sun{background:var(--sun);color:#1f3a2c}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+input[type=text],input[type=search],input[type=date],input[type=number],select,textarea{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+label{display:block;font-size:13px;color:var(--ink2);margin:10px 0 4px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--ink2);padding:4px 8px;cursor:pointer;min-width:56px}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--leaf);font-weight:700}
+nav .plus{background:var(--sun);color:#1f3a2c;width:56px;height:56px;border-radius:50%;margin-top:-26px;box-shadow:0 4px 14px rgba(0,0,0,.25);justify-content:center}
+nav .plus svg{width:30px;height:30px}
+.list{display:flex;flex-direction:column}
+.sp{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.sp:last-child{border-bottom:0}
+.dot{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:16px;background:var(--chip)}
+.dot.seen{background:var(--leaf);color:#fff}
+.sp .nm{flex:1;min-width:0}
+.sp .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.sp .nm i{font-size:12px;color:var(--ink2)}
+.rar{font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid currentColor;white-space:nowrap}
+.r0{color:var(--r1)}.r1{color:var(--r2)}.r2{color:var(--r3)}.r3{color:var(--r4)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:8px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:6px 12px;font-size:13px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--forest);color:#f4f1e8;border-color:var(--forest)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.badge{border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;font-size:12px;background:var(--bg)}
+.badge .e{font-size:28px;display:block;filter:grayscale(1);opacity:.35}
+.badge.got{background:var(--card);border-color:var(--sun)}
+.badge.got .e{filter:none;opacity:1}
+.badge b{display:block;font-size:12px}
+.prog{height:10px;border-radius:5px;background:var(--chip);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--leaf);border-radius:5px}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;background:var(--card);border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s;max-width:720px;margin:0 auto}
+.sheet.open{transform:none}
+.sheet-bg.open{display:block}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.gallery{display:flex;gap:8px;overflow-x:auto;margin:10px 0}
+.gallery img{height:150px;border-radius:12px;object-fit:cover;background:var(--chip)}
+.toast{position:fixed;left:50%;top:calc(20px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-150%);background:var(--forest);color:#f4f1e8;padding:12px 18px;border-radius:14px;z-index:60;transition:transform .3s;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+#map{height:62vh;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.chart{width:100%;position:relative}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart text{fill:var(--ink2);font-size:11px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:12px;z-index:70;opacity:0;transition:opacity .1s;white-space:nowrap}
+.photo-prev{max-width:100%;border-radius:12px;margin-top:8px}
+.obs{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}
+.obs img{width:52px;height:52px;object-fit:cover;border-radius:10px}
+.challenge{background:linear-gradient(135deg,var(--forest),#2f5a40);color:#f4f1e8;border:0}
+.challenge .muted{color:#cfd9cf}
+.empty{text-align:center;padding:24px 10px;color:var(--ink2)}
+.empty .big{font-size:44px}
+.hidden{display:none!important}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--ink2);margin-top:6px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="lvl" id="hLvl">1</div>
+    <div class="htitle"><b id="hTitle">Oisillon</b><small id="hXp">0 XP</small>
+      <div class="xpbar"><i id="hBar" style="width:0"></i></div></div>
+    <div class="net" id="net">●</div>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<nav>
+  <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
+  <button data-v="species"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 7h.01M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="M20 7l2 .5-2 .5M10 18v3M14 17.75V21"/></svg>Espèces</button>
+  <button data-v="add" class="plus" aria-label="Ajouter une observation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-v="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Carte</button>
+  <button data-v="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="5"/><path d="M8.2 12.6L7 22l5-3 5 3-1.2-9.4"/></svg>Trophées</button>
+</nav>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+<div id="tip"></div>
+<input type="file" id="importFile" accept="application/json" class="hidden">
+
+<script>
+"use strict";
+/* ============ Utilitaires ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const todayISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
+const fmtDate = iso => new Date(iso + "T12:00:00").toLocaleDateString("fr-FR", {day:"numeric", month:"short", year:"numeric"});
+const flag = c => c && c.length === 2 ? String.fromCodePoint(...[...c.toUpperCase()].map(x => 127397 + x.charCodeAt())) : "🌍";
+const regionName = (() => { let dn; try { dn = new Intl.DisplayNames(["fr"], {type:"region"}); } catch(e) {} return c => { try { return dn ? dn.of(c) : c; } catch(e) { return c; } }; })();
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const GBIF = "https://api.gbif.org/v1";
+async function fetchJSON(url, tries = 3) {
+  for (let i = 0; i < tries; i++) {
+    try { const r = await fetch(url); if (r.ok) return await r.json(); if (r.status < 500 && r.status !== 429) throw new Error("HTTP " + r.status); }
+    catch (e) { if (i === tries - 1) throw e; }
+    await sleep(600 * (i + 1));
+  }
+  throw new Error("Échec réseau");
+}
+function toast(msg, ms = 2600) { const t = $("#toast"); t.innerHTML = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), ms); }
+
+const COUNTRY_CODES = "AF AX AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BR IO BN BG BF BI CV KH CM CA KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA GS SS ES LK SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UY UZ VU VA VE VN VG VI WF EH YE ZM ZW"
+  .split(" ").map(c => ({code:c, name:regionName(c)})).sort((a,b) => a.name.localeCompare(b.name, "fr"));
+
+/* ============ Stockage (IndexedDB) ============ */
+const DB = {
+  db: null,
+  open() { return new Promise((res, rej) => {
+    const r = indexedDB.open("avidex", 1);
+    r.onupgradeneeded = () => { const d = r.result;
+      d.createObjectStore("taxa", {keyPath:"key"});
+      d.createObjectStore("countries", {keyPath:"code"});
+      d.createObjectStore("obs", {keyPath:"id", autoIncrement:true});
+      d.createObjectStore("meta", {keyPath:"k"}); };
+    r.onsuccess = () => { this.db = r.result; res(); };
+    r.onerror = () => rej(r.error);
+  }); },
+  req(store, mode, fn) { return new Promise((res, rej) => {
+    const t = this.db.transaction(store, mode); const q = fn(t.objectStore(store));
+    t.oncomplete = () => res(q && "result" in q ? q.result : undefined);
+    t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+  }); },
+  all(s) { return this.req(s, "readonly", st => st.getAll()); },
+  put(s, v) { return this.req(s, "readwrite", st => st.put(v)); },
+  del(s, k) { return this.req(s, "readwrite", st => st.delete(k)); },
+  putMany(s, arr) { return this.req(s, "readwrite", st => { arr.forEach(v => st.put(v)); }); },
+  clear(s) { return this.req(s, "readwrite", st => st.clear()); },
+};
+
+/* ============ État ============ */
+const S = { taxa:new Map(), countries:new Map(), obs:[], settings:{country:"FR", minCount:20}, view:"home", spFilter:{q:"", mode:"all", fam:""}, spLimit:80, downloading:null };
+async function saveSettings() { await DB.put("meta", {k:"settings", v:S.settings}); }
+
+/* ============ Rareté & gamification ============ */
+const RAR = [
+  {label:"Commune",     xp:10, cls:"r0"},
+  {label:"Peu commune", xp:20, cls:"r1"},
+  {label:"Rare",        xp:40, cls:"r2"},
+  {label:"Très rare",   xp:80, cls:"r3"},
+];
+function countryIndex(code) {
+  const c = S.countries.get(code); if (!c) return null;
+  if (!c._rank) { c._rank = new Map(); const n = c.species.length;
+    c.species.forEach((s, i) => { const p = i / Math.max(1, n); c._rank.set(s.key, {r: p < .4 ? 0 : p < .75 ? 1 : p < .93 ? 2 : 3, n: s.n}); }); }
+  return c._rank;
+}
+function rarityOf(key, code) { const idx = countryIndex(code); const v = idx && idx.get(key); return v ? v.r : 2; }
+
+const TITLES = ["Oisillon","Curieux des haies","Promeneur attentif","Guetteur des lisières","Ornitho en herbe","Ornithologue","Œil de faucon","Ornitho confirmé","Expert des cimes","Maître des migrations","Légende ailée"];
+const xpFor = L => Math.round(40 * Math.pow(L - 1, 1.55));
+function levelOf(xp) { let L = 1; while (xpFor(L + 1) <= xp) L++; return L; }
+const titleOf = L => TITLES[Math.min(TITLES.length - 1, Math.floor((L - 1) / 2))];
+
+function hashStr(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function challengeFor(date, code) {
+  const c = S.countries.get(code); if (!c) return null;
+  const idx = countryIndex(code);
+  const pool = c.species.filter(s => S.taxa.has(s.key) && idx.get(s.key).r <= 1);
+  if (!pool.length) return null;
+  return pool[hashStr(date + code) % pool.length].key;
+}
+
+function stats() {
+  const sorted = [...S.obs].sort((a, b) => (a.date + (a.time||"")).localeCompare(b.date + (b.time||"")) || a.id - b.id);
+  const first = new Map(), countries = new Set(), families = new Set(), byDay = new Set();
+  let xp = 0, photos = 0, challenges = 0;
+  for (const o of sorted) {
+    xp += 2;
+    if (o.photo) { xp += 5; photos++; }
+    if (!countries.has(o.country)) { countries.add(o.country); xp += 15; }
+    if (!first.has(o.taxonKey)) {
+      first.set(o.taxonKey, o);
+      o._r = rarityOf(o.taxonKey, o.country); xp += RAR[o._r].xp;
+      const t = S.taxa.get(o.taxonKey); if (t && t.family) families.add(t.family);
+    }
+    const dk = o.date + o.country;
+    if (!byDay.has(dk + "c") && challengeFor(o.date, o.country) === o.taxonKey) { byDay.add(dk + "c"); xp += 25; challenges++; }
+  }
+  const L = levelOf(xp);
+  const rareCount = [...first.values()].filter(o => o._r >= 2).length;
+  const vrareCount = [...first.values()].filter(o => o._r >= 3).length;
+  const days = new Set(sorted.map(o => o.date));
+  return { sorted, first, countries, families, xp, L, photos, challenges, rareCount, vrareCount, days };
+}
+
+const BADGES = [
+  {e:"🥚", n:"Éclosion",          d:"1re espèce",               ok:s => s.first.size >= 1},
+  {e:"🐣", n:"Premiers pas",      d:"10 espèces",               ok:s => s.first.size >= 10},
+  {e:"🐦", n:"Carnet bien rempli",d:"25 espèces",               ok:s => s.first.size >= 25},
+  {e:"🦅", n:"Demi-centurie",     d:"50 espèces",               ok:s => s.first.size >= 50},
+  {e:"🏆", n:"Centurion",         d:"100 espèces",              ok:s => s.first.size >= 100},
+  {e:"👑", n:"Big Year",          d:"250 espèces",              ok:s => s.first.size >= 250},
+  {e:"📷", n:"Photographe",       d:"10 photos",                ok:s => s.photos >= 10},
+  {e:"🎞️", n:"Portfolio",         d:"50 photos",                ok:s => s.photos >= 50},
+  {e:"💎", n:"Trouvaille",        d:"1 espèce rare",            ok:s => s.rareCount >= 1},
+  {e:"🌟", n:"Pépite",            d:"1 espèce très rare",       ok:s => s.vrareCount >= 1},
+  {e:"🌳", n:"Systématicien",     d:"10 familles",              ok:s => s.families.size >= 10},
+  {e:"🧭", n:"Voyageur",          d:"3 pays",                   ok:s => s.countries.size >= 3},
+  {e:"🗺️", n:"Globe-trotteur",    d:"10 pays",                  ok:s => s.countries.size >= 10},
+  {e:"🎯", n:"Défi relevé",       d:"1 défi du jour",           ok:s => s.challenges >= 1},
+  {e:"🔥", n:"Assidu",            d:"10 jours de sortie",       ok:s => s.days.size >= 10},
+  {e:"🌄", n:"Randonneur aguerri",d:"50 jours de sortie",       ok:s => s.days.size >= 50},
+];
+
+function updateHeader(s) {
+  const L = s.L, lo = xpFor(L), hi = xpFor(L + 1);
+  $("#hLvl").textContent = L;
+  $("#hTitle").textContent = titleOf(L);
+  $("#hXp").textContent = `${s.xp} XP · ${hi - s.xp} XP avant le niveau ${L + 1}`;
+  $("#hBar").style.width = Math.min(100, 100 * (s.xp - lo) / (hi - lo)) + "%";
+}
+function updateNet() { const on = navigator.onLine; $("#net").textContent = on ? "● En ligne" : "○ Hors ligne"; $("#net").style.opacity = on ? 1 : .7; }
+
+/* ============ GBIF : liste d'un pays ============ */
+async function fetchTaxon(key) {
+  const [sp, vn] = await Promise.all([
+    fetchJSON(`${GBIF}/species/${key}`),
+    fetchJSON(`${GBIF}/species/${key}/vernacularNames?limit=200`).catch(() => ({results:[]})),
+  ]);
+  const pick = lang => (vn.results || []).filter(v => v.language === lang).map(v => v.vernacularName)
+    .sort((a, b) => a.length - b.length)[0];
+  return { key, sci: sp.canonicalName || sp.scientificName, fr: cap(pick("fra")) || null, en: cap(pick("eng") || sp.vernacularName) || null,
+           family: sp.family || "Inconnue", order: sp.order || "", genus: sp.genus || "", imgs: null };
+}
+async function downloadCountry(code) {
+  if (!navigator.onLine) { toast("Il faut du réseau pour télécharger une liste."); return; }
+  if (S.downloading) return;
+  S.downloading = {code, done:0, total:0, phase:"Liste des espèces…"}; render();
+  try {
+    let c = S.countries.get(code);
+    if (!c || c.minCount !== S.settings.minCount) {
+      const j = await fetchJSON(`${GBIF}/occurrence/search?country=${code}&classKey=212&limit=0&facet=speciesKey&facetLimit=4000&facetMincount=${S.settings.minCount}`);
+      const counts = ((j.facets && j.facets[0] && j.facets[0].counts) || []).map(x => ({key:+x.name, n:x.count}));
+      c = {code, species:counts, occ:j.count, fetchedAt:Date.now(), minCount:S.settings.minCount};
+      await DB.put("countries", c); S.countries.set(code, c);
+    }
+    const missing = c.species.map(s => s.key).filter(k => !S.taxa.has(k));
+    S.downloading.total = missing.length; S.downloading.phase = "Noms des espèces…"; render();
+    let i = 0, buf = [];
+    const worker = async () => {
+      while (i < missing.length && S.downloading) {
+        const k = missing[i++];
+        try { const t = await fetchTaxon(k); S.taxa.set(k, t); buf.push(t); } catch (e) { /* on réessaiera plus tard */ }
+        S.downloading && S.downloading.done++;
+        if (buf.length >= 25) { const b = buf; buf = []; await DB.putMany("taxa", b); }
+        if (S.downloading && S.downloading.done % 10 === 0) updateDl();
+      }
+    };
+    await Promise.all(Array.from({length:8}, worker));
+    if (buf.length) await DB.putMany("taxa", buf);
+    const ok = c.species.filter(s => S.taxa.has(s.key)).length;
+    toast(`${flag(code)} ${ok} espèces disponibles hors ligne !`);
+  } catch (e) {
+    toast("Téléchargement interrompu : " + esc(e.message) + ". Relance pour reprendre.");
+  }
+  S.downloading = null; render();
+}
+function updateDl() { const el = $("#dlProg"); if (!el || !S.downloading) return;
+  const d = S.downloading; el.querySelector("i").style.width = (d.total ? 100 * d.done / d.total : 5) + "%";
+  $("#dlTxt").textContent = `${d.phase} ${d.done}/${d.total}`; }
+
+async function fetchImages(t) {
+  if (t.imgs || !navigator.onLine) return t.imgs || [];
+  try {
+    const j = await fetchJSON(`${GBIF}/occurrence/search?taxonKey=${t.key}&mediaType=StillImage&limit=12`);
+    const urls = [];
+    for (const r of j.results || []) for (const m of r.media || []) {
+      if (m.identifier && /^https?:/.test(m.identifier) && (!m.type || m.type === "StillImage")) urls.push(m.identifier);
+      if (urls.length >= 5) break;
+    }
+    t.imgs = urls; await DB.put("taxa", t);
+  } catch (e) { return []; }
+  return t.imgs;
+}
+async function searchOnline(q) {
+  const j = await fetchJSON(`${GBIF}/species/search?q=${encodeURIComponent(q)}&higherTaxonKey=212&rank=SPECIES&status=ACCEPTED&datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&limit=15`);
+  return (j.results || []).map(r => ({key:r.key, sci:r.canonicalName || r.scientificName, family:r.family}));
+}
+
+/* ============ Graphiques SVG ============ */
+const tip = $("#tip");
+function showTip(e, html) { tip.innerHTML = html; tip.style.opacity = 1;
+  const x = Math.min(window.innerWidth - tip.offsetWidth - 8, e.clientX + 12); tip.style.left = Math.max(8, x) + "px"; tip.style.top = (e.clientY - 40) + "px"; }
+function hideTip() { tip.style.opacity = 0; }
+const svgNS = "http://www.w3.org/2000/svg";
+function niceMax(v) { if (v <= 5) return 5; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return v; }
+
+function lineChart(el, pts, unit) {
+  const W = el.clientWidth || 340, H = 190, m = {l:32, r:12, t:10, b:24};
+  if (pts.length < 2) { el.innerHTML = `<div class="empty small">La courbe apparaîtra après quelques observations.</div>`; return; }
+  const x0 = pts[0].x, x1 = pts[pts.length - 1].x || x0 + 1, ymax = niceMax(pts[pts.length - 1].y);
+  const X = x => m.l + (W - m.l - m.r) * (x - x0) / Math.max(1, x1 - x0), Y = y => H - m.b - (H - m.t - m.b) * y / ymax;
+  let g = "";
+  for (let i = 0; i <= 4; i++) { const v = ymax * i / 4, y = Y(v);
+    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${y + 4}" text-anchor="end">${Math.round(v)}</text>`; }
+  const d = new Date(x0), d2 = new Date(x1);
+  g += `<text x="${m.l}" y="${H - 6}">${d.toLocaleDateString("fr-FR", {month:"short", year:"2-digit"})}</text><text x="${W - m.r}" y="${H - 6}" text-anchor="end">${d2.toLocaleDateString("fr-FR", {month:"short", year:"2-digit"})}</text>`;
+  // courbe en escalier : chaque nouvelle espèce fait monter la marche
+  let path = `M${X(pts[0].x)},${Y(pts[0].y)}`;
+  for (let i = 1; i < pts.length; i++) path += `H${X(pts[i].x)}V${Y(pts[i].y)}`;
+  const area = path + `V${Y(0)}H${X(pts[0].x)}Z`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Espèces cumulées dans le temps">${g}
+    <path d="${area}" fill="var(--s1)" opacity=".12"/><path d="${path}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>
+    <line class="ch" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink2)" stroke-dasharray="3 3" opacity="0"/>
+    <circle class="cd" r="5" fill="var(--s1)" stroke="var(--card)" stroke-width="2" opacity="0"/>
+    <rect x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent"/></svg>`;
+  const svg = el.querySelector("svg"), ch = svg.querySelector(".ch"), cd = svg.querySelector(".cd");
+  svg.addEventListener("pointermove", e => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
+    let best = pts[0]; for (const p of pts) if (Math.abs(X(p.x) - px) < Math.abs(X(best.x) - px)) best = p;
+    ch.setAttribute("x1", X(best.x)); ch.setAttribute("x2", X(best.x)); ch.setAttribute("opacity", 1);
+    cd.setAttribute("cx", X(best.x)); cd.setAttribute("cy", Y(best.y)); cd.setAttribute("opacity", 1);
+    showTip(e, `<b>${best.y} ${unit}</b><br>${new Date(best.x).toLocaleDateString("fr-FR")}${best.label ? "<br>+ " + esc(best.label) : ""}`);
+  });
+  svg.addEventListener("pointerleave", () => { ch.setAttribute("opacity", 0); cd.setAttribute("opacity", 0); hideTip(); });
+}
+
+function barChart(el, data) {
+  const W = el.clientWidth || 340, H = 160, m = {l:28, r:6, t:10, b:22};
+  const ymax = niceMax(Math.max(1, ...data.map(d => d.v)));
+  const bw = (W - m.l - m.r) / data.length, Y = y => H - m.b - (H - m.t - m.b) * y / ymax;
+  let g = "";
+  for (let i = 0; i <= 2; i++) { const v = ymax * i / 2, y = Y(v); g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${m.l - 6}" y="${y + 4}" text-anchor="end">${Math.round(v)}</text>`; }
+  data.forEach((d, i) => {
+    const x = m.l + i * bw + 2, w = Math.max(3, bw - 4), y = Y(d.v), h = H - m.b - y;
+    if (d.v > 0) { const r = Math.min(4, w / 2, h);
+      g += `<path d="M${x},${H - m.b}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${H - m.b}Z" fill="var(--s1)"/>`; }
+    g += `<rect data-i="${i}" x="${m.l + i * bw}" y="${m.t}" width="${bw}" height="${H - m.t}" fill="transparent"/>`;
+    if (i % 2 === 0 || data.length <= 6) g += `<text x="${x + w / 2}" y="${H - 6}" text-anchor="middle">${d.l}</text>`;
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Observations par mois">${g}</svg>`;
+  el.querySelectorAll("rect[data-i]").forEach(r => {
+    r.addEventListener("pointermove", e => { const d = data[+r.dataset.i]; showTip(e, `<b>${d.tip}</b><br>${d.v} observation${d.v > 1 ? "s" : ""} · ${d.n} nouvelle${d.n > 1 ? "s" : ""} espèce${d.n > 1 ? "s" : ""}`); });
+    r.addEventListener("pointerleave", hideTip);
+  });
+}
+
+/* ============ Vues ============ */
+function render() {
+  const s = stats(); updateHeader(s); updateNet();
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === S.view));
+  ({home:vHome, species:vSpecies, add:vAdd, map:vMap, profile:vProfile})[S.view](s);
+}
+function go(v) { S.view = v; window.scrollTo(0, 0); render(); }
+const tName = t => t ? (t.fr || t.en || t.sci) : "Espèce inconnue";
+
+function countryCard(code, s) {
+  const c = S.countries.get(code), d = S.downloading;
+  if (d && d.code === code) return `<div class="card"><h2>${flag(code)} ${esc(regionName(code))}</h2>
+    <div class="prog" id="dlProg"><i style="width:${d.total ? 100 * d.done / d.total : 5}%"></i></div><p class="small muted" id="dlTxt">${d.phase} ${d.done}/${d.total}</p>
+    <p class="small muted">Garde l'app ouverte. Tu peux couper : ça reprendra là où ça s'est arrêté.</p></div>`;
+  if (!c) return `<div class="card"><h2>${flag(code)} ${esc(regionName(code))}</h2>
+    <p class="muted small">La liste des oiseaux de ce pays n'est pas encore sur ton téléphone. Télécharge-la une fois avec du réseau, ensuite tout marche hors ligne.</p>
+    <button class="btn" onclick="downloadCountry('${code}')">Télécharger la liste</button></div>`;
+  const avail = c.species.filter(x => S.taxa.has(x.key)).length;
+  const seen = c.species.filter(x => s.first.has(x.key)).length;
+  const pct = c.species.length ? 100 * seen / c.species.length : 0;
+  return `<div class="card"><h2>${flag(code)} ${esc(regionName(code))}<span class="sub">${seen} / ${c.species.length}</span></h2>
+    <div class="prog"><i style="width:${pct}%"></i></div>
+    <p class="small muted" style="margin:6px 0 0">${pct.toFixed(1)} % des espèces du pays observées${avail < c.species.length ? ` · <a href="#" onclick="downloadCountry('${code}');return false">${c.species.length - avail} noms à compléter</a>` : ""}</p></div>`;
+}
+
+function vHome(s) {
+  const code = S.settings.country, ch = challengeFor(todayISO(), code), cht = ch && S.taxa.get(ch);
+  const chDone = ch && S.obs.some(o => o.taxonKey === ch && o.date === todayISO());
+  // courbe cumulée
+  const pts = []; let n = 0;
+  for (const [k, o] of [...s.first.entries()].sort((a, b) => a[1].date.localeCompare(b[1].date))) { n++;
+    const x = new Date(o.date + "T12:00:00").getTime();
+    if (pts.length && pts[pts.length - 1].x === x) { pts[pts.length - 1].y = n; pts[pts.length - 1].label = null; }
+    else pts.push({x, y:n, label:tName(S.taxa.get(k))}); }
+  if (pts.length) pts.push({x:Math.max(Date.now(), pts[pts.length - 1].x), y:n});
+  // barres par mois (12 derniers mois)
+  const months = []; const now = new Date();
+  for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push({key:d.toISOString().slice(0, 7), l:d.toLocaleDateString("fr-FR", {month:"narrow"}), tip:d.toLocaleDateString("fr-FR", {month:"long", year:"numeric"}), v:0, n:0}); }
+  const mk = Object.fromEntries(months.map(m => [`${m.key}`, m]));
+  for (const o of S.obs) { const k = o.date.slice(0, 7); if (mk[k]) mk[k].v++; }
+  for (const o of s.first.values()) { const k = o.date.slice(0, 7); if (mk[k]) mk[k].n++; }
+  // dernières découvertes
+  const recent = [...s.first.values()].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).slice(0, 5);
+
+  $("#view").innerHTML = `
+    <div class="kpis" style="margin-bottom:12px">
+      <div class="kpi"><b>${s.first.size}</b><span>espèces</span></div>
+      <div class="kpi"><b>${S.obs.length}</b><span>observations</span></div>
+      <div class="kpi"><b>${s.countries.size}</b><span>pays</span></div>
+    </div>
+    ${cht ? `<div class="card challenge"><h2>🎯 Défi du jour <span class="sub" style="color:#f0d9a8">+25 XP</span></h2>
+      <div class="row"><div class="grow"><b style="font-size:17px">${esc(tName(cht))}</b><br><i class="muted small">${esc(cht.sci)}</i></div>
+      ${chDone ? `<span>✅ Réussi !</span>` : `<button class="btn sun" onclick="openSpecies(${ch})">Voir</button>`}</div>
+      <p class="small muted" style="margin:8px 0 0">${s.first.has(ch) ? "Déjà dans ta collection : revois-la aujourd'hui pour le bonus." : "Une espèce assez commune ici que tu n'as peut-être pas encore notée."}</p></div>` : ""}
+    ${countryCard(code, s)}
+    <div class="card"><h2>📈 Ma courbe de découvertes</h2><div class="chart" id="cLine"></div></div>
+    <div class="card"><h2>📅 Observations par mois<span class="sub">12 derniers mois</span></h2><div class="chart" id="cBar"></div></div>
+    <div class="card"><h2>🆕 Dernières nouvelles espèces</h2>
+      ${recent.length ? `<div class="list">${recent.map(o => spRow(o.taxonKey, s, o.date)).join("")}</div>`
+        : `<div class="empty"><div class="big">🔭</div>Ton carnet est vide.<br>Appuie sur <b>+</b> pour noter ton premier oiseau !</div>`}
+    </div>`;
+  lineChart($("#cLine"), pts, "espèces");
+  barChart($("#cBar"), months);
+}
+
+function spRow(key, s, date) {
+  const t = S.taxa.get(key), seen = s.first.has(key), r = rarityOf(key, S.settings.country);
+  return `<div class="sp" onclick="openSpecies(${key})"><div class="dot ${seen ? "seen" : ""}">${seen ? "✓" : "?"}</div>
+    <div class="nm"><b>${esc(tName(t))}</b><i>${esc(t ? t.sci : key)}${date ? " · " + fmtDate(date) : t ? " · " + esc(t.family) : ""}</i></div>
+    <span class="rar ${RAR[r].cls}">${RAR[r].label}</span></div>`;
+}
+
+function vSpecies(s) {
+  const code = S.settings.country, c = S.countries.get(code), f = S.spFilter;
+  if (!c) { $("#view").innerHTML = countrySelect() + countryCard(code, s); return; }
+  const fams = new Map();
+  for (const x of c.species) { const t = S.taxa.get(x.key); if (!t) continue; const fm = fams.get(t.family) || {n:0, seen:0}; fm.n++; if (s.first.has(x.key)) fm.seen++; fams.set(t.family, fm); }
+  const q = norm(f.q.trim());
+  let list = c.species.filter(x => S.taxa.has(x.key)).filter(x => {
+    const t = S.taxa.get(x.key), seen = s.first.has(x.key);
+    if (f.mode === "seen" && !seen) return false; if (f.mode === "todo" && seen) return false;
+    if (f.fam && t.family !== f.fam) return false;
+    if (q && !norm(`${t.fr} ${t.en} ${t.sci} ${t.family}`).includes(q)) return false;
+    return true; });
+  const famList = [...fams.entries()].sort((a, b) => b[1].n - a[1].n);
+  $("#view").innerHTML = countrySelect() + countryCard(code, s) + `
+    <div class="card">
+      <input type="search" id="spQ" placeholder="Chercher un oiseau, une famille…" value="${esc(f.q)}">
+      <div class="chips">${[["all", "Toutes"], ["todo", "À découvrir"], ["seen", "Observées"]].map(([k, l]) => `<button class="chip ${f.mode === k ? "on" : ""}" onclick="S.spFilter.mode='${k}';S.spLimit=80;render()">${l}</button>`).join("")}</div>
+      <div class="chips"><button class="chip ${!f.fam ? "on" : ""}" onclick="S.spFilter.fam='';render()">Toutes familles</button>
+        ${famList.map(([fm, v]) => `<button class="chip ${f.fam === fm ? "on" : ""}" onclick="S.spFilter.fam='${esc(fm)}';S.spLimit=80;render()">${esc(fm)} ${v.seen}/${v.n}</button>`).join("")}</div>
+      <p class="small muted">${list.length} espèce${list.length > 1 ? "s" : ""}, triées de la plus fréquente à la plus rare</p>
+      <div class="list">${list.slice(0, S.spLimit).map(x => spRow(x.key, s)).join("")}</div>
+      ${list.length > S.spLimit ? `<button class="btn ghost" style="width:100%;margin-top:8px" onclick="S.spLimit+=150;render()">Afficher plus</button>` : ""}
+    </div>
+    <div class="card"><h2>🌳 Familles complétées</h2>${famList.slice(0, 15).map(([fm, v]) => `
+      <div style="margin:8px 0"><div class="row small"><span class="grow">${esc(fm)}</span><span class="muted">${v.seen}/${v.n}</span></div>
+      <div class="prog"><i style="width:${100 * v.seen / v.n}%"></i></div></div>`).join("")}</div>`;
+  const inp = $("#spQ"); inp.addEventListener("input", () => { S.spFilter.q = inp.value; S.spLimit = 80; clearTimeout(inp._t); inp._t = setTimeout(() => { render(); const i = $("#spQ"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); });
+}
+
+function countrySelect() {
+  const have = new Set(S.countries.keys());
+  return `<div class="card"><label style="margin-top:0">Pays de la randonnée</label>
+    <select onchange="S.settings.country=this.value;S.spFilter={q:'',mode:'all',fam:''};saveSettings();render()">
+    ${COUNTRY_CODES.map(c => `<option value="${c.code}" ${c.code === S.settings.country ? "selected" : ""}>${flag(c.code)} ${esc(c.name)}${have.has(c.code) ? " ✓" : ""}</option>`).join("")}</select></div>`;
+}
+
+/* ---- Fiche espèce ---- */
+async function openSpecies(key) {
+  const t = S.taxa.get(key), s = stats(), code = S.settings.country, r = rarityOf(key, code), idx = countryIndex(code), info = idx && idx.get(key);
+  const mine = S.obs.filter(o => o.taxonKey === key).sort((a, b) => b.date.localeCompare(a.date));
+  openSheet(`<h2 style="margin:0">${esc(tName(t))}</h2>
+    <i class="muted">${esc(t ? t.sci : "")}</i>
+    <div class="row small" style="margin:8px 0"><span class="rar ${RAR[r].cls}">${RAR[r].label} · +${RAR[r].xp} XP</span>
+      <span class="muted">${esc(t ? t.family : "")}${t && t.order ? " · " + esc(t.order) : ""}</span></div>
+    ${t && t.en && t.fr ? `<p class="small muted" style="margin:0">EN : ${esc(t.en)}</p>` : ""}
+    ${info ? `<p class="small muted">${info.n.toLocaleString("fr-FR")} données GBIF en ${esc(regionName(code))}</p>` : ""}
+    <div class="gallery" id="gal">${mine.filter(o => o.photo).map(o => `<img src="${o.photo}" alt="Ta photo">`).join("")}<span class="small muted" id="galMsg">${navigator.onLine ? "Chargement des photos…" : ""}</span></div>
+    <button class="btn" style="width:100%" onclick="closeSheet();startAdd(${key})">${s.first.has(key) ? "Ajouter une observation" : "🎉 Je l'ai vu !"}</button>
+    ${mine.length ? `<h3 style="font-size:14px;margin:16px 0 4px">Mes observations (${mine.length})</h3>${mine.map(obsRow).join("")}` : ""}
+    <p class="small"><a href="https://www.gbif.org/species/${key}" target="_blank" rel="noopener">Fiche complète sur GBIF ↗</a></p>`);
+  if (t && navigator.onLine) { const imgs = await fetchImages(t); const g = $("#gal"); if (g) { $("#galMsg") && $("#galMsg").remove();
+    g.insertAdjacentHTML("beforeend", imgs.map(u => `<img loading="lazy" src="${esc(u)}" alt="Photo GBIF" onerror="this.remove()">`).join("")); } }
+}
+function obsRow(o) { return `<div class="obs">${o.photo ? `<img src="${o.photo}" alt="">` : `<div class="dot">🐦</div>`}
+  <div class="grow small"><b>${fmtDate(o.date)}</b> ${flag(o.country)} ${o.count > 1 ? "× " + o.count : ""}<br><span class="muted">${esc(o.place || "")}${o.note ? " — " + esc(o.note) : ""}</span></div>
+  <button class="btn ghost small" onclick="delObs(${o.id})" aria-label="Supprimer">🗑</button></div>`; }
+async function delObs(id) { if (!confirm("Supprimer cette observation ?")) return; await DB.del("obs", id); S.obs = S.obs.filter(o => o.id !== id); closeSheet(); render(); }
+
+function openSheet(html) { $("#sheet").innerHTML = `<div class="grab"></div>` + html; $("#sheet").classList.add("open"); $("#sheetBg").classList.add("open"); }
+function closeSheet() { $("#sheet").classList.remove("open"); $("#sheetBg").classList.remove("open"); }
+$("#sheetBg").onclick = closeSheet;
+
+/* ---- Ajout d'observation ---- */
+let draft = null;
+function startAdd(key) { draft = {taxonKey:key || null, date:todayISO(), time:new Date().toTimeString().slice(0, 5), country:S.settings.country, count:1, place:"", note:"", lat:null, lng:null, photo:null}; go("add"); }
+function vAdd() {
+  if (!draft) draft = {taxonKey:null, date:todayISO(), time:new Date().toTimeString().slice(0, 5), country:S.settings.country, count:1, place:"", note:"", lat:null, lng:null, photo:null};
+  const t = draft.taxonKey && S.taxa.get(draft.taxonKey);
+  $("#view").innerHTML = `<div class="card"><h2>➕ Nouvelle observation</h2>
+    <label style="margin-top:0">Espèce</label>
+    ${t ? `<div class="row"><div class="grow"><b>${esc(tName(t))}</b><br><i class="small muted">${esc(t.sci)}</i></div><button class="btn ghost" onclick="draft.taxonKey=null;render()">Changer</button></div>`
+      : `<input type="search" id="addQ" placeholder="Nom français, anglais ou latin…" autocomplete="off"><div class="list" id="addRes"></div>
+         <button class="btn ghost small" id="onlineBtn" style="margin-top:6px" ${navigator.onLine ? "" : "disabled"}>🔎 Chercher dans tous les oiseaux du monde (en ligne)</button>`}
+    <div style="display:grid;grid-template-columns:1.6fr 1fr .8fr;gap:8px"><div><label>Date</label><input type="date" id="fDate" value="${draft.date}"></div>
+      <div><label>Heure</label><input type="text" id="fTime" value="${esc(draft.time)}"></div>
+      <div><label>Nombre</label><input type="number" min="1" id="fCount" value="${draft.count}"></div></div>
+    <label>Pays</label><select id="fCountry">${COUNTRY_CODES.map(c => `<option value="${c.code}" ${c.code === draft.country ? "selected" : ""}>${flag(c.code)} ${esc(c.name)}</option>`).join("")}</select>
+    <label>Lieu</label><div class="row"><input class="grow" type="text" id="fPlace" placeholder="Sentier, sommet, lac…" value="${esc(draft.place)}" style="width:auto">
+      <button class="btn ghost" id="gpsBtn">📍 GPS</button></div>
+    <p class="small muted" id="gpsTxt" style="margin:4px 0">${draft.lat ? `Position : ${draft.lat.toFixed(5)}, ${draft.lng.toFixed(5)}` : "Le GPS marche aussi sans réseau."}</p>
+    <label>Photo</label><input type="file" accept="image/*" id="fPhoto">
+    ${draft.photo ? `<img class="photo-prev" src="${draft.photo}" alt="">` : ""}
+    <label>Notes</label><textarea id="fNote" rows="2" placeholder="Comportement, chant, météo…">${esc(draft.note)}</textarea>
+    <button class="btn" style="width:100%;margin-top:14px;padding:14px" id="saveBtn" ${t ? "" : "disabled"}>Enregistrer</button></div>`;
+  const sync = () => { draft.date = $("#fDate").value || todayISO(); draft.time = $("#fTime").value; draft.count = Math.max(1, +$("#fCount").value || 1);
+    draft.country = $("#fCountry").value; draft.place = $("#fPlace").value; draft.note = $("#fNote").value; };
+  ["#fDate", "#fTime", "#fCount", "#fCountry", "#fPlace", "#fNote"].forEach(id => $(id).addEventListener("change", sync));
+  $("#gpsBtn").onclick = () => { if (!navigator.geolocation) return toast("GPS indisponible");
+    $("#gpsTxt").textContent = "Recherche de la position…";
+    navigator.geolocation.getCurrentPosition(p => { draft.lat = p.coords.latitude; draft.lng = p.coords.longitude; $("#gpsTxt").textContent = `Position : ${draft.lat.toFixed(5)}, ${draft.lng.toFixed(5)} (±${Math.round(p.coords.accuracy)} m)`; },
+      e => { $("#gpsTxt").textContent = "Position non obtenue : " + e.message; }, {enableHighAccuracy:true, timeout:20000}); };
+  $("#fPhoto").onchange = async e => { const f = e.target.files[0]; if (!f) return; sync(); draft.photo = await compress(f); render(); };
+  $("#saveBtn").onclick = async () => { sync(); await saveObs(); };
+  if (!t) {
+    const q = $("#addQ"), res = $("#addRes");
+    const show = items => { res.innerHTML = items.map(x => `<div class="sp" data-k="${x.key}"><div class="dot">${stats().first.has(x.key) ? "✓" : "🐦"}</div><div class="nm"><b>${esc(x.name)}</b><i>${esc(x.sci)}${x.family ? " · " + esc(x.family) : ""}</i></div></div>`).join("") || `<p class="small muted">Rien trouvé dans les listes téléchargées.</p>`;
+      res.querySelectorAll(".sp").forEach(el => el.onclick = () => pickSpecies(+el.dataset.k, items.find(i => i.key === +el.dataset.k))); };
+    q.addEventListener("input", () => { const v = norm(q.value.trim()); if (v.length < 2) { res.innerHTML = ""; return; }
+      const out = []; for (const t of S.taxa.values()) { if (norm(`${t.fr} ${t.en} ${t.sci}`).includes(v)) out.push({key:t.key, name:tName(t), sci:t.sci, family:t.family}); if (out.length > 30) break; }
+      out.sort((a, b) => a.name.localeCompare(b.name, "fr")); show(out.slice(0, 15)); });
+    $("#onlineBtn").onclick = async () => { const v = q.value.trim(); if (v.length < 2) return toast("Tape au moins 2 lettres");
+      res.innerHTML = `<p class="small muted">Recherche…</p>`;
+      try { const r = await searchOnline(v); show(r.map(x => ({...x, name:S.taxa.has(x.key) ? tName(S.taxa.get(x.key)) : x.sci}))); } catch (e) { res.innerHTML = `<p class="small muted">Erreur réseau.</p>`; } };
+    q.focus();
+  }
+}
+async function pickSpecies(key) {
+  if (!S.taxa.has(key)) { try { const t = await fetchTaxon(key); S.taxa.set(key, t); await DB.put("taxa", t); } catch (e) { return toast("Impossible de récupérer cette espèce."); } }
+  draft.taxonKey = key; render();
+}
+function compress(file) { return new Promise((res, rej) => { const img = new Image(); const url = URL.createObjectURL(file);
+  img.onload = () => { const M = 1280, k = Math.min(1, M / Math.max(img.width, img.height)); const c = document.createElement("canvas");
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", .78)); };
+  img.onerror = rej; img.src = url; }); }
+async function saveObs() {
+  const before = stats();
+  const o = {...draft}; delete o.id;
+  o.id = await DB.put("obs", o); S.obs.push(o);
+  const after = stats(), t = S.taxa.get(o.taxonKey), gain = after.xp - before.xp;
+  let msg = before.first.has(o.taxonKey) ? `+${gain} XP · ${esc(tName(t))}` : `🎉 Nouvelle espèce : <b>${esc(tName(t))}</b><br>+${gain} XP`;
+  if (after.L > before.L) msg += `<br>⬆️ Niveau ${after.L} : ${titleOf(after.L)} !`;
+  const newB = BADGES.filter(b => b.ok(after) && !b.ok(before));
+  if (newB.length) msg += `<br>${newB.map(b => b.e + " " + b.n).join(" · ")}`;
+  toast(msg, 4200); draft = null; go("home");
+}
+
+/* ---- Carte ---- */
+let map, mapLayer;
+function loadLeaflet() { if (window.L) return Promise.resolve(); return new Promise((res, rej) => {
+  const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(l);
+  const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+async function vMap(s) {
+  const geo = S.obs.filter(o => o.lat != null);
+  const byCountry = {}; for (const o of S.obs) { (byCountry[o.country] ||= new Set()).add(o.taxonKey); }
+  $("#view").innerHTML = `<div class="card"><h2>🗺️ Mes observations<span class="sub">${geo.length} géolocalisées</span></h2><div id="map"><div class="empty">Chargement de la carte…</div></div>
+    <p class="small muted">Les fonds de carte déjà vus restent en cache pour le hors-ligne.</p></div>
+    <div class="card"><h2>🌍 Par pays</h2>${Object.entries(byCountry).sort((a, b) => b[1].size - a[1].size).map(([c, set]) => {
+      const cc = S.countries.get(c); const tot = cc ? cc.species.length : 0;
+      return `<div style="margin:8px 0"><div class="row small"><span class="grow">${flag(c)} ${esc(regionName(c))}</span><span class="muted">${set.size}${tot ? " / " + tot : ""} espèces</span></div>${tot ? `<div class="prog"><i style="width:${100 * set.size / tot}%"></i></div>` : ""}</div>`; }).join("") || `<p class="muted small">Aucune observation pour l'instant.</p>`}</div>`;
+  try { await loadLeaflet(); } catch (e) { $("#map").innerHTML = `<div class="empty">Carte indisponible hors ligne (pas encore en cache).</div>`; return; }
+  if (S.view !== "map") return;
+  const el = $("#map"); el.innerHTML = ""; map = L.map(el, {zoomControl:true});
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:18, attribution:"© OpenStreetMap"}).addTo(map);
+  const pts = [];
+  for (const o of geo) { const t = S.taxa.get(o.taxonKey); pts.push([o.lat, o.lng]);
+    L.circleMarker([o.lat, o.lng], {radius:7, color:"#fff", weight:2, fillColor:"#2f7d4f", fillOpacity:1}).addTo(map)
+      .bindPopup(`<b>${esc(tName(t))}</b><br>${fmtDate(o.date)}${o.place ? "<br>" + esc(o.place) : ""}${o.photo ? `<br><img src="${o.photo}" style="width:140px;border-radius:8px;margin-top:4px">` : ""}`); }
+  if (pts.length) map.fitBounds(pts, {padding:[30, 30], maxZoom:13}); else map.setView([46.6, 2.4], 5);
+}
+
+/* ---- Trophées & réglages ---- */
+function vProfile(s) {
+  const got = BADGES.filter(b => b.ok(s)).length;
+  const rc = [0, 0, 0, 0]; for (const o of s.first.values()) rc[o._r]++;
+  $("#view").innerHTML = `
+    <div class="card"><h2>🏅 Badges<span class="sub">${got} / ${BADGES.length}</span></h2>
+      <div class="badges">${BADGES.map(b => `<div class="badge ${b.ok(s) ? "got" : ""}"><span class="e">${b.e}</span><b>${b.n}</b><span class="muted">${b.d}</span></div>`).join("")}</div></div>
+    <div class="card"><h2>💎 Ma collection par rareté</h2>
+      ${RAR.map((r, i) => `<div style="margin:8px 0"><div class="row small"><span class="grow"><span class="rar ${r.cls}">${r.label}</span> <span class="muted">+${r.xp} XP chacune</span></span><b>${rc[i]}</b></div></div>`).join("")}
+      <p class="small muted">La rareté est calculée selon le nombre de données GBIF dans le pays de l'observation.</p></div>
+    <div class="card"><h2>⭐ Comment gagner de l'XP</h2><p class="small muted" style="margin:0">Nouvelle espèce : 10 à 80 XP selon sa rareté · chaque observation : 2 XP · avec photo : +5 XP · nouveau pays : +15 XP · défi du jour : +25 XP.</p></div>
+    <div class="card"><h2>📦 Listes hors ligne</h2>
+      ${[...S.countries.values()].map(c => `<div class="row small" style="margin:6px 0"><span class="grow">${flag(c.code)} ${esc(regionName(c.code))} · ${c.species.length} espèces</span>
+        <button class="btn ghost small" onclick="refreshCountry('${c.code}')">Mettre à jour</button></div>`).join("") || `<p class="small muted">Aucune liste téléchargée.</p>`}
+      <label>Seuil : nombre minimum de données GBIF pour inclure une espèce</label>
+      <select onchange="S.settings.minCount=+this.value;saveSettings();toast('Appliqué au prochain téléchargement / mise à jour')">
+        ${[[5, "5 (inclut les erratiques)"], [20, "20 (recommandé)"], [100, "100 (espèces régulières)"]].map(([v, l]) => `<option value="${v}" ${S.settings.minCount === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <p class="small muted">Données : GBIF.org (occurrences d'oiseaux, classe Aves).</p></div>
+    <div class="card"><h2>💾 Sauvegarde</h2>
+      <p class="small muted" style="margin-top:0">Tes données restent sur ce téléphone. Exporte régulièrement une sauvegarde (photos incluses).</p>
+      <div class="row"><button class="btn" onclick="exportData()">Exporter</button><button class="btn ghost" onclick="$('#importFile').click()">Importer</button></div></div>`;
+}
+async function refreshCountry(code) { const c = S.countries.get(code); if (c) { c.minCount = -1; } await downloadCountry(code); }
+async function exportData() {
+  const used = new Set(S.obs.map(o => o.taxonKey));
+  const blob = new Blob([JSON.stringify({app:"avidex", v:1, exportedAt:new Date().toISOString(), settings:S.settings, obs:S.obs.map(({_r, ...o}) => o), taxa:[...S.taxa.values()].filter(t => used.has(t.key))})], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `avidex-sauvegarde-${todayISO()}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$("#importFile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (d.app !== "avidex") throw new Error("fichier non reconnu");
+    if (!confirm(`Importer ${d.obs.length} observations ? Elles remplaceront celles de ce téléphone.`)) return;
+    await DB.clear("obs"); await DB.putMany("taxa", d.taxa || []); await DB.putMany("obs", d.obs);
+    (d.taxa || []).forEach(t => S.taxa.set(t.key, t)); S.obs = await DB.all("obs");
+    toast("Sauvegarde importée ✅"); render();
+  } catch (err) { toast("Import impossible : " + esc(err.message)); }
+  e.target.value = "";
+};
+
+/* ============ Démarrage ============ */
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => b.dataset.v === "add" ? startAdd() : go(b.dataset.v));
+window.addEventListener("online", render); window.addEventListener("offline", render);
+(async () => {
+  try {
+    await DB.open();
+    const [taxa, countries, obs, meta] = await Promise.all([DB.all("taxa"), DB.all("countries"), DB.all("obs"), DB.all("meta")]);
+    taxa.forEach(t => S.taxa.set(t.key, t)); countries.forEach(c => S.countries.set(c.code, c)); S.obs = obs;
+    const st = meta.find(m => m.k === "settings"); if (st) Object.assign(S.settings, st.v);
+  } catch (e) { toast("Stockage local indisponible : les données ne seront pas conservées."); }
+  render();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
